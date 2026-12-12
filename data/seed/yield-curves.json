@@ -1,0 +1,194 @@
+[
+  {
+    "regimeId": "current",
+    "label": "Current Normalizing Curve",
+    "asOfDate": "2026-12-11",
+    "descriptionExplorer": "Long-term 10Y and 30Y Treasury yields sit above the 2-year rate, meaning investors earn extra yield for lending money over longer horizons.",
+    "descriptionAnalyst": "Upward-sloping post-easing CMT term structure (10Y–2Y spread +36 bps) reflecting positive term premia above neutral policy expectations.",
+    "points": [
+      {
+        "tenor": "1M",
+        "maturityYears": 0.08333333333333333,
+        "yieldPercent": 3.82
+      },
+      {
+        "tenor": "3M",
+        "maturityYears": 0.25,
+        "yieldPercent": 3.8
+      },
+      {
+        "tenor": "6M",
+        "maturityYears": 0.5,
+        "yieldPercent": 3.78
+      },
+      {
+        "tenor": "1Y",
+        "maturityYears": 1,
+        "yieldPercent": 3.76
+      },
+      {
+        "tenor": "2Y",
+        "maturityYears": 2,
+        "yieldPercent": 3.92
+      },
+      {
+        "tenor": "3Y",
+        "maturityYears": 3,
+        "yieldPercent": 3.98
+      },
+      {
+        "tenor": "5Y",
+        "maturityYears": 5,
+        "yieldPercent": 4.09
+      },
+      {
+        "tenor": "7Y",
+        "maturityYears": 7,
+        "yieldPercent": 4.19
+      },
+      {
+        "tenor": "10Y",
+        "maturityYears": 10,
+        "yieldPercent": 4.28
+      },
+      {
+        "tenor": "20Y",
+        "maturityYears": 20,
+        "yieldPercent": 4.54
+      },
+      {
+        "tenor": "30Y",
+        "maturityYears": 30,
+        "yieldPercent": 4.58
+      }
+    ]
+  },
+  {
+    "regimeId": "inverted_2023",
+    "label": "2023 Inverted Curve",
+    "asOfDate": "2023-07-03",
+    "descriptionExplorer": "Short-term interest rates were much higher than long-term rates because the Federal Reserve raised rates aggressively to cool inflation.",
+    "descriptionAnalyst": "Deeply inverted tightening-cycle CMT curve (10Y–2Y spread -108 bps) pricing tight near-term monetary policy and expected future rate cuts.",
+    "points": [
+      {
+        "tenor": "1M",
+        "maturityYears": 0.08333333333333333,
+        "yieldPercent": 5.24
+      },
+      {
+        "tenor": "3M",
+        "maturityYears": 0.25,
+        "yieldPercent": 5.44
+      },
+      {
+        "tenor": "6M",
+        "maturityYears": 0.5,
+        "yieldPercent": 5.51
+      },
+      {
+        "tenor": "1Y",
+        "maturityYears": 1,
+        "yieldPercent": 5.42
+      },
+      {
+        "tenor": "2Y",
+        "maturityYears": 2,
+        "yieldPercent": 4.94
+      },
+      {
+        "tenor": "3Y",
+        "maturityYears": 3,
+        "yieldPercent": 4.57
+      },
+      {
+        "tenor": "5Y",
+        "maturityYears": 5,
+        "yieldPercent": 4.19
+      },
+      {
+        "tenor": "7Y",
+        "maturityYears": 7,
+        "yieldPercent": 4.02
+      },
+      {
+        "tenor": "10Y",
+        "maturityYears": 10,
+        "yieldPercent": 3.86
+      },
+      {
+        "tenor": "20Y",
+        "maturityYears": 20,
+        "yieldPercent": 4.11
+      },
+      {
+        "tenor": "30Y",
+        "maturityYears": 30,
+        "yieldPercent": 3.87
+      }
+    ]
+  },
+  {
+    "regimeId": "low_rate_2021",
+    "label": "2021 Zero-Rate Curve",
+    "asOfDate": "2021-12-10",
+    "descriptionExplorer": "Near-zero short-term rates kept borrowing cheap across the economy while long-term yields climbed steadily with maturity.",
+    "descriptionAnalyst": "ZLB-anchored steep term structure (10Y–2Y spread +82 bps) under accommodative Federal Reserve policy and QE liquidity support.",
+    "points": [
+      {
+        "tenor": "1M",
+        "maturityYears": 0.08333333333333333,
+        "yieldPercent": 0.04
+      },
+      {
+        "tenor": "3M",
+        "maturityYears": 0.25,
+        "yieldPercent": 0.06
+      },
+      {
+        "tenor": "6M",
+        "maturityYears": 0.5,
+        "yieldPercent": 0.11
+      },
+      {
+        "tenor": "1Y",
+        "maturityYears": 1,
+        "yieldPercent": 0.27
+      },
+      {
+        "tenor": "2Y",
+        "maturityYears": 2,
+        "yieldPercent": 0.66
+      },
+      {
+        "tenor": "3Y",
+        "maturityYears": 3,
+        "yieldPercent": 0.99
+      },
+      {
+        "tenor": "5Y",
+        "maturityYears": 5,
+        "yieldPercent": 1.25
+      },
+      {
+        "tenor": "7Y",
+        "maturityYears": 7,
+        "yieldPercent": 1.41
+      },
+      {
+        "tenor": "10Y",
+        "maturityYears": 10,
+        "yieldPercent": 1.48
+      },
+      {
+        "tenor": "20Y",
+        "maturityYears": 20,
+        "yieldPercent": 1.91
+      },
+      {
+        "tenor": "30Y",
+        "maturityYears": 30,
+        "yieldPercent": 1.88
+      }
+    ]
+  }
+]
