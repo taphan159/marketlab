@@ -18,7 +18,7 @@ export function ThemeToggle() {
       data-testid="theme-toggle"
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      className="size-10 shrink-0 sm:size-9"
+      className="size-11 shrink-0 sm:size-9"
     >
       {isDark ? (
         <Sun className="size-4" aria-hidden="true" />

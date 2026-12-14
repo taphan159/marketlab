@@ -152,16 +152,38 @@ export function MacroLabClient({ data }: MacroLabClientProps) {
             <div className="mt-2 flex flex-wrap gap-1.5">
               {data.yieldCurves.map((curve) => {
                 const active = visibleRegimes.includes(curve.regimeId);
+                const swatchColor =
+                  curve.regimeId === 'current'
+                    ? 'bg-chart-1'
+                    : curve.regimeId === 'inverted_2023'
+                      ? 'bg-chart-3'
+                      : 'bg-chart-2';
+                const activeRing =
+                  curve.regimeId === 'current'
+                    ? 'border-blue-600/70 bg-blue-500/10 text-foreground dark:border-blue-400/70'
+                    : curve.regimeId === 'inverted_2023'
+                      ? 'border-red-600/70 bg-red-500/10 text-foreground dark:border-red-400/70'
+                      : 'border-emerald-600/70 bg-emerald-500/10 text-foreground dark:border-emerald-400/70';
                 return (
                   <Button
                     key={curve.regimeId}
                     type="button"
                     size="sm"
-                    variant={active ? 'default' : 'outline'}
+                    variant="outline"
+                    aria-pressed={active}
                     onClick={() => toggleRegime(curve.regimeId)}
-                    className="h-8 px-2.5 text-xs"
+                    className={cn(
+                      'min-h-10 gap-1.5 px-2.5 text-xs sm:min-h-8',
+                      active
+                        ? `${activeRing} font-semibold`
+                        : 'text-muted-foreground opacity-75'
+                    )}
                   >
-                    {curve.label}
+                    <span
+                      className={cn('size-2 rounded-full', swatchColor)}
+                      aria-hidden="true"
+                    />
+                    <span>{curve.label}</span>
                   </Button>
                 );
               })}

@@ -33,11 +33,13 @@ export function usePyodide(
 ) {
   const workerRef = React.useRef<Worker | null>(null);
   const requestCounterRef = React.useRef(0);
-  const [status, setStatus] = React.useState<PyodideWorkerStatus>('loading_runtime');
+  const [status, setStatus] =
+    React.useState<PyodideWorkerStatus>('loading_runtime');
   const [statusMessage, setStatusMessage] = React.useState<string>(
     'Initializing WebAssembly Python...'
   );
   const [loadedSymbol, setLoadedSymbol] = React.useState<string | null>(null);
+  const [dataVersion, setDataVersion] = React.useState<number>(0);
   const [lastResult, setLastResult] = React.useState<PythonRunResult | null>(
     null
   );
@@ -61,6 +63,7 @@ export function usePyodide(
       } else if (msg.type === 'DATA_LOADED') {
         if (typeof msg.symbol === 'string') {
           setLoadedSymbol(msg.symbol);
+          setDataVersion((v) => v + 1);
         }
       } else if (msg.type === 'RUN_RESULT') {
         setLastResult({
@@ -76,9 +79,7 @@ export function usePyodide(
 
     worker.onerror = (err) => {
       setStatus('error');
-      setStatusMessage(
-        err.message || 'Pyodide Web Worker failed to start.'
-      );
+      setStatusMessage(err.message || 'Pyodide Web Worker failed to start.');
     };
 
     worker.postMessage({ type: 'INIT' });
@@ -109,6 +110,10 @@ export function usePyodide(
     });
   }, [symbol, bars, multiTickerPrices]);
 
+  const clearResult = React.useCallback(() => {
+    setLastResult(null);
+  }, []);
+
   const runCode = React.useCallback((code: string) => {
     const worker = workerRef.current;
     if (!worker) return;
@@ -124,9 +129,11 @@ export function usePyodide(
     status,
     statusMessage,
     loadedSymbol,
+    dataVersion,
     isReady: status === 'ready',
     isRunning: status === 'running',
     lastResult,
+    clearResult,
     runCode,
   };
 }

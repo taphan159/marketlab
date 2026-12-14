@@ -33,6 +33,26 @@ const LAB_ICONS = {
   python: Code2,
 } as const;
 
+function exactSubstringFilter(
+  value: string,
+  search: string,
+  keywords?: string[]
+): number {
+  const q = search.trim().toLowerCase();
+  if (!q) return 1;
+  const haystack = `${value} ${(keywords ?? []).join(' ')}`.toLowerCase();
+  const tokens = q.split(/\s+/).filter(Boolean);
+  for (const token of tokens) {
+    if (!haystack.includes(token)) {
+      return 0;
+    }
+  }
+  const normalizedValue = value.toLowerCase();
+  if (normalizedValue.startsWith(q)) return 1;
+  if (normalizedValue.includes(q)) return 0.8;
+  return 0.5;
+}
+
 export function CommandSearch({ open, onOpenChange }: CommandSearchProps) {
   const router = useRouter();
 
@@ -62,6 +82,7 @@ export function CommandSearch({ open, onOpenChange }: CommandSearchProps) {
     <CommandDialog
       open={open}
       onOpenChange={onOpenChange}
+      filter={exactSubstringFilter}
       title="Search MarketLab"
       description="Jump to any ticker, macroeconomic series, or interactive finance lab."
     >
@@ -77,7 +98,8 @@ export function CommandSearch({ open, onOpenChange }: CommandSearchProps) {
             return (
               <CommandItem
                 key={lab.id}
-                value={`${lab.title} ${lab.shortTitle} ${lab.href}`}
+                value={`${lab.title} ${lab.shortTitle}`}
+                keywords={[lab.href]}
                 onSelect={() => navigate(href)}
               >
                 <Icon className="size-4" aria-hidden="true" />
@@ -92,7 +114,8 @@ export function CommandSearch({ open, onOpenChange }: CommandSearchProps) {
           {tradeable.map((asset) => (
             <CommandItem
               key={asset.symbol}
-              value={`${asset.symbol} ${asset.name} ${asset.sector} ${asset.assetClass}`}
+              value={`${asset.symbol} ${asset.name}`}
+              keywords={[asset.sector, asset.assetClass]}
               onSelect={() => navigate(`/ticker/${encodeURIComponent(asset.symbol)}`)}
             >
               <TrendingUp className="size-4" aria-hidden="true" />
@@ -109,7 +132,8 @@ export function CommandSearch({ open, onOpenChange }: CommandSearchProps) {
           {macro.map((series) => (
             <CommandItem
               key={series.symbol}
-              value={`${series.symbol} ${series.name} macro rates yield`}
+              value={`${series.symbol} ${series.name}`}
+              keywords={['macro', 'rates', 'yield', 'fed']}
               onSelect={() => navigate('/labs/macro')}
             >
               <Landmark className="size-4" aria-hidden="true" />

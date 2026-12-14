@@ -29,11 +29,12 @@ export function Header() {
   return (
     <>
       <header className="sticky top-0 z-40 w-full border-b border-border bg-card/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3 py-1.5 sm:h-14 sm:flex-nowrap sm:px-6 sm:py-0">
+          {/* Left: Brand & Desktop Nav */}
           <div className="flex min-w-0 items-center gap-4 lg:gap-6">
             <Link
               href="/"
-              className="flex shrink-0 items-center gap-2 rounded-md py-1 font-semibold tracking-tight text-foreground"
+              className="flex min-h-11 shrink-0 items-center gap-2 rounded-md py-1 font-semibold tracking-tight text-foreground sm:min-h-9"
             >
               <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
                 <TrendingUp className="size-4" aria-hidden="true" />
@@ -70,6 +71,15 @@ export function Header() {
             </nav>
           </div>
 
+          {/* Single DOM instance of LearningModeToggle: sub-row on <sm, inline right on >=sm */}
+          <div className="order-last flex w-full items-center justify-between border-t border-border/60 pt-1 sm:order-none sm:ml-auto sm:w-auto sm:border-0 sm:pt-0">
+            <span className="text-xs font-medium text-muted-foreground sm:hidden">
+              Mode
+            </span>
+            <LearningModeToggle />
+          </div>
+
+          {/* Right: Search, Theme, Mobile Menu */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <Button
               type="button"
@@ -78,7 +88,7 @@ export function Header() {
               onClick={() => setSearchOpen(true)}
               data-testid="header-search-trigger"
               aria-label="Search tickers and labs"
-              className="h-10 gap-2 px-2.5 text-muted-foreground sm:h-9 sm:px-3"
+              className="h-11 min-w-11 gap-2 px-2.5 text-muted-foreground sm:h-9 sm:min-w-0 sm:px-3"
             >
               <Search className="size-4 shrink-0" aria-hidden="true" />
               <span className="hidden text-xs lg:inline">Search tickers...</span>
@@ -86,10 +96,6 @@ export function Header() {
                 ⌘K
               </kbd>
             </Button>
-
-            <div className="hidden sm:block">
-              <LearningModeToggle />
-            </div>
 
             <ThemeToggle />
 
@@ -104,7 +110,7 @@ export function Header() {
               }
               aria-expanded={mobileMenuOpen}
               aria-label="Toggle navigation menu"
-              className="size-10 md:hidden"
+              className="size-11 md:hidden"
             >
               {mobileMenuOpen ? (
                 <X className="size-4" aria-hidden="true" />
@@ -115,14 +121,6 @@ export function Header() {
           </div>
         </div>
 
-        {/* Mobile Secondary Bar: Learning Mode always one-tap away on 390px */}
-        <div className="flex items-center justify-between border-t border-border/70 bg-muted/40 px-3 py-1.5 sm:hidden">
-          <span className="text-xs font-medium text-muted-foreground">
-            Learning Mode
-          </span>
-          <LearningModeToggle />
-        </div>
-
         {/* Mobile Drawer Navigation */}
         {mobileMenuOpen ? (
           <nav
@@ -130,7 +128,7 @@ export function Header() {
             className="border-t border-border bg-card px-3 py-3 md:hidden"
           >
             <div className="grid grid-cols-2 gap-2">
-              {NAV_ITEMS.map((item) => {
+              {NAV_ITEMS.map((item, idx) => {
                 const active =
                   item.href === '/'
                     ? pathname === '/'
@@ -141,6 +139,7 @@ export function Header() {
                     href={item.href}
                     className={cn(
                       'flex min-h-11 items-center rounded-md border border-border px-3 py-2 text-sm font-medium transition-colors',
+                      idx === 0 && 'col-span-2',
                       active
                         ? 'border-primary/40 bg-accent text-accent-foreground font-semibold'
                         : 'bg-background text-foreground hover:bg-muted'

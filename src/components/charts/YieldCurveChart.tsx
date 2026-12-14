@@ -3,6 +3,7 @@
 import * as React from 'react';
 import {
   CartesianGrid,
+  Label,
   Legend,
   Line,
   LineChart,
@@ -41,29 +42,48 @@ export function YieldCurveChart({
   }, [curves]);
 
   return (
-    <div data-testid="yield-curve-chart" className="h-[320px] w-full min-w-0">
+    <div data-testid="yield-curve-chart" className="h-[340px] w-full min-w-0">
       <ResponsiveContainer
         width="100%"
         height="100%"
-        initialDimension={{ width: 640, height: 320 }}
+        initialDimension={{ width: 640, height: 340 }}
       >
         <LineChart
           data={data}
-          margin={{ top: 16, right: 16, bottom: 12, left: 0 }}
+          margin={{ top: 14, right: 16, bottom: 28, left: 12 }}
         >
           <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
           <XAxis
             dataKey="tenor"
             tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
             stroke="var(--border)"
-          />
+          >
+            <Label
+              value="Treasury Maturity"
+              position="insideBottom"
+              offset={-14}
+              style={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
+            />
+          </XAxis>
           <YAxis
             domain={[0, 6]}
             tickFormatter={(v: number) => `${v.toFixed(1)}%`}
             tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
             stroke="var(--border)"
-            width={44}
-          />
+            width={56}
+          >
+            <Label
+              value="Yield (%)"
+              angle={-90}
+              position="insideLeft"
+              offset={2}
+              style={{
+                textAnchor: 'middle',
+                fontSize: 11,
+                fill: 'var(--muted-foreground)',
+              }}
+            />
+          </YAxis>
           <Tooltip
             contentStyle={{
               backgroundColor: 'var(--card)',
@@ -77,7 +97,7 @@ export function YieldCurveChart({
               String(name),
             ]}
           />
-          <Legend wrapperStyle={{ fontSize: '12px' }} />
+          <Legend verticalAlign="top" height={28} wrapperStyle={{ fontSize: '12px' }} />
           {curves
             .filter((c) => visibleRegimes.includes(c.regimeId))
             .map((curve) => (

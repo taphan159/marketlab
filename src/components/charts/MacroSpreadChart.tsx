@@ -5,6 +5,7 @@ import {
   Area,
   CartesianGrid,
   ComposedChart,
+  Label,
   Legend,
   Line,
   ReferenceLine,
@@ -40,15 +41,15 @@ export function MacroSpreadChart({ series }: MacroSpreadChartProps) {
   }, [series]);
 
   return (
-    <div data-testid="macro-spread-chart" className="h-[320px] w-full min-w-0">
+    <div data-testid="macro-spread-chart" className="h-[340px] w-full min-w-0">
       <ResponsiveContainer
         width="100%"
         height="100%"
-        initialDimension={{ width: 640, height: 320 }}
+        initialDimension={{ width: 640, height: 340 }}
       >
         <ComposedChart
           data={sampled}
-          margin={{ top: 16, right: 16, bottom: 12, left: 0 }}
+          margin={{ top: 14, right: 16, bottom: 28, left: 12 }}
         >
           <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
           <XAxis
@@ -57,13 +58,32 @@ export function MacroSpreadChart({ series }: MacroSpreadChartProps) {
             tickFormatter={(d: string) => d.slice(0, 7)}
             tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
             stroke="var(--border)"
-          />
+          >
+            <Label
+              value="Observation Date"
+              position="insideBottom"
+              offset={-14}
+              style={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
+            />
+          </XAxis>
           <YAxis
             tickFormatter={(v: number) => `${v.toFixed(1)}%`}
             tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
             stroke="var(--border)"
-            width={44}
-          />
+            width={56}
+          >
+            <Label
+              value="Rate / Spread (%)"
+              angle={-90}
+              position="insideLeft"
+              offset={2}
+              style={{
+                textAnchor: 'middle',
+                fontSize: 11,
+                fill: 'var(--muted-foreground)',
+              }}
+            />
+          </YAxis>
           <Tooltip
             contentStyle={{
               backgroundColor: 'var(--card)',
@@ -77,7 +97,7 @@ export function MacroSpreadChart({ series }: MacroSpreadChartProps) {
               String(name),
             ]}
           />
-          <Legend wrapperStyle={{ fontSize: '12px' }} />
+          <Legend verticalAlign="top" height={28} wrapperStyle={{ fontSize: '12px' }} />
           <ReferenceLine y={0} stroke="var(--border)" strokeWidth={1.5} />
           <Area
             type="monotone"

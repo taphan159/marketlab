@@ -35,16 +35,26 @@ export function ModeCallout({
         className
       )}
     >
-      <div className="mb-2 flex items-center gap-2">
-        {isAnalyst ? (
-          <GraduationCap className="size-4 shrink-0 text-primary-text" aria-hidden="true" />
-        ) : (
-          <BookOpen className="size-4 shrink-0 text-primary-text" aria-hidden="true" />
-        )}
-        <span className="text-xs font-semibold uppercase tracking-wide text-primary-text">
-          {isAnalyst ? 'Analyst Note' : 'Explorer Guide'}
+      <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+          {isAnalyst ? (
+            <GraduationCap
+              className="size-4 shrink-0 text-primary-text"
+              aria-hidden="true"
+            />
+          ) : (
+            <BookOpen
+              className="size-4 shrink-0 text-primary-text"
+              aria-hidden="true"
+            />
+          )}
+          <span className="text-xs font-semibold uppercase tracking-wide whitespace-nowrap text-primary-text">
+            {isAnalyst ? 'Analyst Note' : 'Explorer Guide'}
+          </span>
         </span>
-        <span className="text-muted-foreground">•</span>
+        <span className="text-muted-foreground" aria-hidden="true">
+          •
+        </span>
         <h3 className="text-sm font-semibold text-foreground">
           {isAnalyst ? analystTitle : explorerTitle}
         </h3>

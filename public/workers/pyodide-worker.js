@@ -109,9 +109,23 @@ def _marketlab_run_user_code(source_code):
                         result_text = repr(val)
         if table_obj is None and ns.get('result_df') is not None:
             table_obj = _marketlab_df_to_table(ns.get('result_df'))
-    except Exception:
+    except Exception as exc:
         ok = False
-        err_buf.write(traceback.format_exc())
+        tb_frames = traceback.extract_tb(exc.__traceback__)
+        user_frames = []
+        found_user = False
+        for frame in tb_frames:
+            if frame.filename == '<marketlab-notebook>':
+                found_user = True
+            if found_user:
+                user_frames.append(frame)
+        if user_frames:
+            lines = ['Traceback (most recent call last):\\n']
+            lines.extend(traceback.format_list(user_frames))
+            lines.extend(traceback.format_exception_only(type(exc), exc))
+            err_buf.write(''.join(lines))
+        else:
+            err_buf.write(''.join(traceback.format_exception_only(type(exc), exc)))
 
     return json.dumps({
         'ok': ok,

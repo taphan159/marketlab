@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { AlertTriangle, RotateCcw } from 'lucide-react';
+import { AlertTriangle, Info, RotateCcw } from 'lucide-react';
 import { DcfHeatmap } from '@/components/charts/DcfHeatmap';
 import { LabHeader } from '@/components/layout/LabHeader';
 import { ModeCallout } from '@/components/layout/ModeCallout';
@@ -254,6 +254,7 @@ export function DcfLabClient({
 
       {notice ? (
         <Alert className="mb-6">
+          <Info className="size-4 text-primary-text" aria-hidden="true" />
           <AlertDescription>{notice}</AlertDescription>
         </Alert>
       ) : null}
@@ -284,11 +285,18 @@ export function DcfLabClient({
               )}
             >
               {valuation.valid
-                ? `$${valuation.impliedSharePrice.toFixed(2)}`
+                ? `$${valuation.impliedSharePrice.toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}`
                 : 'Invalid'}
             </div>
             <div className="mt-1 text-xs text-muted-foreground">
-              Market: ${detail.metrics.lastPrice.toFixed(2)}
+              Market: $
+              {detail.metrics.lastPrice.toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}
             </div>
           </CardContent>
         </Card>
@@ -354,11 +362,20 @@ export function DcfLabClient({
             </div>
             <div className="mt-1.5 font-mono text-xl font-bold text-foreground">
               {valuation.valid
-                ? `$${(valuation.enterpriseValue / 1000).toFixed(1)}B`
+                ? `$${(valuation.enterpriseValue / 1000).toLocaleString('en-US', {
+                    minimumFractionDigits: 1,
+                    maximumFractionDigits: 1,
+                  })}B`
                 : '—'}
             </div>
             <div className="mt-1 font-mono text-xs text-muted-foreground">
-              Eq: {valuation.valid ? `$${(valuation.equityValue / 1000).toFixed(1)}B` : '—'}
+              Eq:{' '}
+              {valuation.valid
+                ? `$${(valuation.equityValue / 1000).toLocaleString('en-US', {
+                    minimumFractionDigits: 1,
+                    maximumFractionDigits: 1,
+                  })}B`
+                : '—'}
             </div>
           </CardContent>
         </Card>
@@ -637,7 +654,24 @@ export function DcfLabClient({
           explorerBody="A Discounted Cash Flow (DCF) model prices a business by adding up all the cash it can generate in the future and translating future dollars into today's dollars using WACC (your required return). Notice in the heatmap how lowering WACC by even 1% boosts fair value dramatically!"
           explorerFormula="Fair Value per Share = (Today's Value of Future Cash Flows − Net Debt) ÷ Total Shares"
           analystTitle="Unlevered FCFF & Gordon Growth Terminal Value Specification"
-          analystBody={`With explicit horizon T = ${horizonYears} years, FCFF_t = EBIT_t(1 - τ) + D&A_t - CapEx_t - ΔNWC_t is discounted at WACC (${waccPct.toFixed(2)}%). Terminal value accounts for ${valuation.valid && valuation.enterpriseValue > 0 ? ((valuation.pvTerminalValue / valuation.enterpriseValue) * 100).toFixed(1) : '0.0'}% of Enterprise Value.`}
+          analystBody={
+            <>
+              With explicit horizon T = {horizonYears} years,{' '}
+              <span className="font-mono text-foreground">
+                FCFF<sub>t</sub> = EBIT<sub>t</sub>(1 − τ) + D&amp;A<sub>t</sub>{' '}
+                − CapEx<sub>t</sub> − ΔNWC<sub>t</sub>
+              </span>{' '}
+              is discounted at WACC ({waccPct.toFixed(2)}%). Terminal value
+              accounts for{' '}
+              {valuation.valid && valuation.enterpriseValue > 0
+                ? (
+                    (valuation.pvTerminalValue / valuation.enterpriseValue) *
+                    100
+                  ).toFixed(1)
+                : '0.0'}
+              % of Enterprise Value.
+            </>
+          }
           analystLatex="EV = \sum_{t=1}^{T} \frac{\text{FCFF}_t}{(1+\text{WACC})^t} + \frac{\text{FCFF}_T(1+g)}{(\text{WACC}-g)(1+\text{WACC})^T}, \qquad P_0^* = \frac{EV - \text{NetDebt}}{\text{Shares}}"
         />
       </div>

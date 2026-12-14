@@ -44,9 +44,17 @@ export default function RootLayout({
         <ThemeProvider>
           <LearningModeProvider>
             <TooltipProvider delayDuration={150}>
+              <a
+                href="#main-content"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground focus:shadow-md"
+              >
+                Skip to main content
+              </a>
               <div className="flex min-h-screen flex-col">
                 <Header />
-                <main className="flex-1">{children}</main>
+                <main id="main-content" className="flex-1">
+                  {children}
+                </main>
                 <Footer />
               </div>
             </TooltipProvider>

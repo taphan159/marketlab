@@ -58,7 +58,12 @@ export function PythonLabClient({
   const [code, setCode] = React.useState<string>(
     PYTHON_STARTER_SCRIPTS[0].code
   );
-  const hasAutoRunRef = React.useRef(false);
+  const codeRef = React.useRef(code);
+  React.useEffect(() => {
+    codeRef.current = code;
+  }, [code]);
+
+  const lastRanVersionRef = React.useRef<number>(0);
 
   const tradeableAssets = React.useMemo(
     () => assets.filter((a) => a.assetClass !== 'macro'),
@@ -76,19 +81,25 @@ export function PythonLabClient({
     status,
     statusMessage,
     loadedSymbol,
+    dataVersion,
     isReady,
     isRunning,
     lastResult,
+    clearResult,
     runCode,
   } = usePyodide(detail.asset.symbol, detail.bars, multiTickerPrices);
 
-  // Auto-run the initial starter script once Pyodide finishes loading data
+  // Auto-run active script after initial hydration and after every ticker switch LOAD_DATA completion
   React.useEffect(() => {
-    if (isReady && loadedSymbol && !hasAutoRunRef.current) {
-      hasAutoRunRef.current = true;
-      runCode(code);
+    if (
+      isReady &&
+      dataVersion > lastRanVersionRef.current &&
+      loadedSymbol === detail.asset.symbol
+    ) {
+      lastRanVersionRef.current = dataVersion;
+      runCode(codeRef.current);
     }
-  }, [isReady, loadedSymbol, code, runCode]);
+  }, [isReady, dataVersion, loadedSymbol, detail.asset.symbol, runCode]);
 
   const handleSelectScript = (script: PythonStarterScript) => {
     setActiveScriptId(script.id);
@@ -98,30 +109,34 @@ export function PythonLabClient({
     }
   };
 
-  const handleSymbolChange = React.useCallback(async (nextSymbol: string) => {
-    setSwitchingTicker(true);
-    setSwitchError(null);
-    try {
-      const res = await fetch(
-        `/api/market/${encodeURIComponent(nextSymbol)}`,
-        { cache: 'no-store' }
-      );
-      if (!res.ok) {
-        throw new Error(`Could not load bars for ${nextSymbol}`);
+  const handleSymbolChange = React.useCallback(
+    async (nextSymbol: string) => {
+      setSwitchingTicker(true);
+      setSwitchError(null);
+      clearResult();
+      try {
+        const res = await fetch(
+          `/api/market/${encodeURIComponent(nextSymbol)}`,
+          { cache: 'no-store' }
+        );
+        if (!res.ok) {
+          throw new Error(`Could not load bars for ${nextSymbol}`);
+        }
+        const nextDetail = (await res.json()) as TickerDetailData;
+        setDetail(nextDetail);
+        const url = new URL(window.location.href);
+        url.searchParams.set('symbol', nextDetail.asset.symbol);
+        window.history.replaceState({}, '', url.toString());
+      } catch (err) {
+        setSwitchError(
+          err instanceof Error ? err.message : 'Failed to switch dataset.'
+        );
+      } finally {
+        setSwitchingTicker(false);
       }
-      const nextDetail = (await res.json()) as TickerDetailData;
-      setDetail(nextDetail);
-      const url = new URL(window.location.href);
-      url.searchParams.set('symbol', nextDetail.asset.symbol);
-      window.history.replaceState({}, '', url.toString());
-    } catch (err) {
-      setSwitchError(
-        err instanceof Error ? err.message : 'Failed to switch dataset.'
-      );
-    } finally {
-      setSwitchingTicker(false);
-    }
-  }, []);
+    },
+    [clearResult]
+  );
 
   const previewRows = React.useMemo(
     () => detail.bars.slice(-5).reverse(),
@@ -194,7 +209,7 @@ export function PythonLabClient({
               variant={activeScriptId === script.id ? 'default' : 'outline'}
               onClick={() => handleSelectScript(script)}
               data-testid={`starter-script-${script.id}`}
-              className="min-h-9 text-xs"
+              className="min-h-10 text-xs sm:min-h-9"
             >
               {script.title}
             </Button>
@@ -207,7 +222,7 @@ export function PythonLabClient({
             size="sm"
             variant="outline"
             onClick={() => setCode(activeScript.code)}
-            className="min-h-9 gap-1.5 text-xs"
+            className="min-h-10 gap-1.5 text-xs sm:min-h-9"
           >
             <RotateCcw className="size-3.5" aria-hidden="true" />
             <span>Reset Script</span>
@@ -218,7 +233,7 @@ export function PythonLabClient({
             disabled={!canRun || isRunning}
             onClick={() => runCode(code)}
             data-testid="python-run-btn"
-            className="min-h-9 gap-1.5 text-xs"
+            className="min-h-10 gap-1.5 text-xs sm:min-h-9"
           >
             <Play className="size-3.5" aria-hidden="true" />
             <span>{isRunning ? 'Running...' : 'Run Code (⌘↵)'}</span>
@@ -229,9 +244,9 @@ export function PythonLabClient({
       {/* Main Split Workspace */}
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Code Editor Pane */}
-        <Card className="shadow-xs lg:col-span-6 min-w-0">
+        <Card className="shadow-xs lg:col-span-6 min-w-0 overflow-hidden">
           <CardHeader className="border-b border-border pb-3">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <CardTitle className="text-base">{activeScript.title}</CardTitle>
               <span className="font-mono text-[11px] text-muted-foreground">
                 Preloaded: df ({detail.bars.length} rows), prices_df, np, pd
@@ -257,20 +272,37 @@ export function PythonLabClient({
                   }
                 }
               }}
+              wrap="off"
               spellCheck={false}
-              rows={18}
-              className="block w-full resize-y bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-100 outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-[13px]"
+              className="block h-[260px] w-full resize-y overflow-auto whitespace-pre bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-100 outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-[380px] sm:text-[13px]"
             />
+            <div className="flex items-center justify-between border-t border-border bg-muted/30 px-3 py-2 text-xs">
+              <span className="font-mono text-[11px] text-muted-foreground">
+                SYMBOL = &apos;{detail.asset.symbol}&apos;
+              </span>
+              <Button
+                type="button"
+                size="sm"
+                disabled={!canRun || isRunning}
+                onClick={() => runCode(code)}
+                className="min-h-9 gap-1.5 text-xs lg:hidden"
+              >
+                <Play className="size-3.5" aria-hidden="true" />
+                <span>{isRunning ? 'Running...' : 'Run Code'}</span>
+              </Button>
+            </div>
           </CardContent>
         </Card>
 
         {/* Live Output Console & Table Pane */}
-        <Card className="shadow-xs lg:col-span-6 min-w-0">
+        <Card className="shadow-xs lg:col-span-6 min-w-0 overflow-hidden">
           <CardHeader className="border-b border-border pb-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Terminal className="size-4 text-primary-text" aria-hidden="true" />
-                <CardTitle className="text-base">Execution Output</CardTitle>
+                <CardTitle className="text-base">
+                  Execution Output ({detail.asset.symbol})
+                </CardTitle>
               </div>
               {lastResult ? (
                 <Badge
@@ -283,7 +315,7 @@ export function PythonLabClient({
             </div>
           </CardHeader>
 
-          <CardContent className="space-y-4 p-4">
+          <CardContent className="min-w-0 space-y-4 p-4">
             <div
               data-testid="python-output-console"
               className="min-h-[140px] max-h-[260px] overflow-auto rounded-md border border-border bg-muted/40 p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap"
@@ -314,7 +346,7 @@ export function PythonLabClient({
               ) : (
                 <span className="text-muted-foreground">
                   {isReady
-                    ? 'Click "Run Code" or press Cmd/Ctrl+Enter to execute.'
+                    ? `Hydrating ${detail.asset.symbol} DataFrame and running script...`
                     : 'Waiting for Pyodide WebAssembly runtime (NumPy + pandas) to finish initializing...'}
                 </span>
               )}
@@ -367,11 +399,10 @@ export function PythonLabClient({
                 </div>
               </div>
             ) : (
-              /* Fallback Pre-Loaded DataFrame Preview while initializing */
               <div>
                 <div className="mb-2 flex items-center justify-between text-xs text-muted-foreground">
                   <span className="font-semibold text-foreground">
-                    Hydrated `df` Latest 5 Rows ({detail.asset.symbol})
+                    Hydrated df Latest 5 Rows ({detail.asset.symbol})
                   </span>
                   <span className="font-mono tabular-nums">
                     {detail.bars.length} rows × 7 cols
@@ -392,6 +423,9 @@ export function PythonLabClient({
                           low
                         </TableHead>
                         <TableHead className="text-right font-mono text-xs">
+                          close
+                        </TableHead>
+                        <TableHead className="text-right font-mono text-xs">
                           adj_close
                         </TableHead>
                         <TableHead className="text-right font-mono text-xs">
@@ -402,7 +436,7 @@ export function PythonLabClient({
                     <TableBody className="font-mono text-xs tabular-nums">
                       {previewRows.map((bar) => (
                         <TableRow key={bar.date}>
-                          <TableCell className="font-semibold">
+                          <TableCell className="font-semibold whitespace-nowrap">
                             {bar.date}
                           </TableCell>
                           <TableCell className="text-right">
@@ -413,6 +447,9 @@ export function PythonLabClient({
                           </TableCell>
                           <TableCell className="text-right">
                             {bar.low.toFixed(2)}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            {bar.close.toFixed(2)}
                           </TableCell>
                           <TableCell className="text-right">
                             {bar.adjClose.toFixed(2)}

@@ -151,7 +151,15 @@ export function TradingViewChart({
       },
       rightPriceScale: {
         borderColor,
-        scaleMargins: { top: 0.08, bottom: 0.22 },
+        scaleMargins: {
+          top: 0.08,
+          bottom: showVolatility21 ? 0.3 : 0.22,
+        },
+      },
+      leftPriceScale: {
+        visible: showVolatility21,
+        borderColor,
+        scaleMargins: { top: 0.72, bottom: 0.04 },
       },
       timeScale: {
         borderColor,
@@ -208,6 +216,8 @@ export function TradingViewChart({
     const volumeSeries = chart.addSeries(HistogramSeries, {
       priceFormat: { type: 'volume' },
       priceScaleId: 'volume',
+      priceLineVisible: false,
+      lastValueVisible: false,
     });
     chart.priceScale('volume').applyOptions({
       scaleMargins: { top: 0.82, bottom: 0 },
@@ -264,19 +274,16 @@ export function TradingViewChart({
 
     if (showVolatility21) {
       const volSeries = chart.addSeries(LineSeries, {
-        color: isDark ? '#FBBF24' : '#B45309',
-        lineWidth: 1,
-        lineStyle: LineStyle.Dotted,
-        priceScaleId: 'vol',
+        color: isDark ? '#2DD4BF' : '#0F766E',
+        lineWidth: 2,
+        lineStyle: LineStyle.Solid,
+        priceScaleId: 'left',
         priceLineVisible: false,
         lastValueVisible: false,
         priceFormat: {
           type: 'custom',
-          formatter: (val: number) => `${(val * 100).toFixed(1)}%`,
+          formatter: (val: number) => `${(val * 100).toFixed(0)}%`,
         },
-      });
-      chart.priceScale('vol').applyOptions({
-        scaleMargins: { top: 0.14, bottom: 0.25 },
       });
       volSeries.setData(
         visibleData

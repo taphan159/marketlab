@@ -31,7 +31,7 @@ export function LearningModeToggle({ className }: { className?: string }) {
             aria-pressed={mode === 'explorer'}
             data-testid="mode-btn-explorer"
             className={cn(
-              'inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors sm:min-h-8',
+              'inline-flex min-h-10 items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors sm:min-h-8',
               mode === 'explorer'
                 ? 'bg-card text-foreground shadow-xs'
                 : 'text-muted-foreground hover:text-foreground'
@@ -46,7 +46,7 @@ export function LearningModeToggle({ className }: { className?: string }) {
             aria-pressed={mode === 'analyst'}
             data-testid="mode-btn-analyst"
             className={cn(
-              'inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors sm:min-h-8',
+              'inline-flex min-h-10 items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors sm:min-h-8',
               mode === 'analyst'
                 ? 'bg-primary text-primary-foreground shadow-xs'
                 : 'text-muted-foreground hover:text-foreground'

@@ -35,6 +35,7 @@ export function RiskLabClient({ initialDetail, assets }: RiskLabClientProps) {
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [confidencePct, setConfidencePct] = React.useState<number>(95);
+  const [binCount, setBinCount] = React.useState<number>(32);
 
   const tradeableAssets = React.useMemo(
     () => assets.filter((a) => a.assetClass !== 'macro'),
@@ -73,7 +74,7 @@ export function RiskLabClient({ initialDetail, assets }: RiskLabClientProps) {
     const stdDaily = computeStdDev(logReturns, true);
     const skewness = computeSkewness(logReturns);
     const excessKurtosis = computeExcessKurtosis(logReturns);
-    const histogram = buildReturnHistogram(logReturns, 32);
+    const histogram = buildReturnHistogram(logReturns, binCount);
     const varMetrics = computeVarMetrics(logReturns, confidencePct / 100);
 
     // Align asset bars & SPY benchmark bars by date for CAPM OLS
@@ -112,7 +113,7 @@ export function RiskLabClient({ initialDetail, assets }: RiskLabClientProps) {
       varMetrics,
       capm,
     };
-  }, [detail, confidencePct]);
+  }, [detail, confidencePct, binCount]);
 
   const portfolioSize = 10_000;
   const histDollarLoss = analytics.varMetrics.historicalVar * portfolioSize;
@@ -143,7 +144,7 @@ export function RiskLabClient({ initialDetail, assets }: RiskLabClientProps) {
 
       {/* Top Interactive VaR Control + Moment Strip */}
       <div className="mb-6 grid gap-4 lg:grid-cols-3">
-        <Card className="shadow-xs lg:col-span-1">
+        <Card className="min-w-0 overflow-hidden shadow-xs lg:col-span-1">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between gap-2">
               <CardTitle className="text-base">
@@ -157,7 +158,7 @@ export function RiskLabClient({ initialDetail, assets }: RiskLabClientProps) {
               </span>
             </div>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="min-w-0 space-y-4">
             <Slider
               aria-label="VaR Confidence Level"
               min={90}
@@ -232,7 +233,7 @@ export function RiskLabClient({ initialDetail, assets }: RiskLabClientProps) {
         </Card>
 
         {/* Distribution Moments Card */}
-        <Card className="shadow-xs lg:col-span-2">
+        <Card className="min-w-0 overflow-hidden shadow-xs lg:col-span-2">
           <CardHeader className="pb-3">
             <CardTitle className="text-base">
               {detail.asset.symbol} Daily Log-Return Moments (N ={' '}
@@ -242,7 +243,7 @@ export function RiskLabClient({ initialDetail, assets }: RiskLabClientProps) {
               days)
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="min-w-0">
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 tabular-nums">
               <div className="rounded-lg border border-border bg-muted/30 p-3">
                 <div className="text-xs text-muted-foreground">
@@ -300,7 +301,7 @@ export function RiskLabClient({ initialDetail, assets }: RiskLabClientProps) {
             </div>
 
             {isAnalyst ? (
-              <div className="mt-4 rounded-md border border-border bg-muted/40 px-3 py-2">
+              <div className="mt-4 max-w-full overflow-x-auto rounded-md border border-border bg-muted/40 px-3 py-2">
                 <MathFormula
                   formula={`r_t = \\ln\\!\\left(\\frac{P_t}{P_{t-1}}\\right), \\quad \\text{VaR}_{\\alpha}^{\\text{norm}} = -(\\hat{\\mu} + \\hat{\\sigma}\\,\\Phi^{-1}(1-\\alpha)), \\quad \\text{ES}_{\\alpha}^{\\text{norm}} = \\frac{\\hat{\\sigma}\\,\\phi(\\Phi^{-1}(1-\\alpha))}{1-\\alpha} - \\hat{\\mu}`}
                   block
@@ -320,11 +321,39 @@ export function RiskLabClient({ initialDetail, assets }: RiskLabClientProps) {
 
       {/* Main Charts: Histogram + CAPM Scatter */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card className="shadow-xs min-w-0">
+        <Card className="shadow-xs min-w-0 overflow-hidden">
           <CardHeader className="pb-2">
-            <CardTitle className="text-base">
-              Daily Log-Return Histogram vs. Fitted Normal Curve
-            </CardTitle>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <CardTitle className="text-base">
+                Daily Log-Return Histogram vs. Fitted Normal Curve
+              </CardTitle>
+              <div
+                role="group"
+                aria-label="Histogram bin count"
+                className="inline-flex items-center gap-1 rounded-md border border-border bg-muted p-0.5 text-xs"
+              >
+                <span className="px-1.5 text-[11px] text-muted-foreground">
+                  Bins:
+                </span>
+                {[16, 32, 48].map((count) => (
+                  <button
+                    key={count}
+                    type="button"
+                    onClick={() => setBinCount(count)}
+                    aria-pressed={binCount === count}
+                    data-testid={`bin-btn-${count}`}
+                    className={cn(
+                      'min-h-8 rounded px-2 font-mono text-xs font-medium transition-colors sm:min-h-7',
+                      binCount === count
+                        ? 'bg-primary text-primary-foreground shadow-xs'
+                        : 'text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    {count}
+                  </button>
+                ))}
+              </div>
+            </div>
           </CardHeader>
           <CardContent className="p-4 pt-2">
             <ReturnHistogram

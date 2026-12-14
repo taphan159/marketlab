@@ -3,6 +3,7 @@
 import * as React from 'react';
 import {
   CartesianGrid,
+  Label,
   Legend,
   Line,
   LineChart,
@@ -26,16 +27,16 @@ export function DurationCurveChart({
   return (
     <div
       data-testid="duration-curve-chart"
-      className="h-[300px] w-full min-w-0"
+      className="h-[320px] w-full min-w-0"
     >
       <ResponsiveContainer
         width="100%"
         height="100%"
-        initialDimension={{ width: 640, height: 300 }}
+        initialDimension={{ width: 640, height: 320 }}
       >
         <LineChart
           data={points}
-          margin={{ top: 16, right: 16, bottom: 12, left: 4 }}
+          margin={{ top: 18, right: 16, bottom: 28, left: 16 }}
         >
           <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
           <XAxis
@@ -45,14 +46,33 @@ export function DurationCurveChart({
             tickFormatter={(v: number) => `${v > 0 ? '+' : ''}${v}bp`}
             tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
             stroke="var(--border)"
-          />
+          >
+            <Label
+              value="Yield Shock (bps)"
+              position="insideBottom"
+              offset={-14}
+              style={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
+            />
+          </XAxis>
           <YAxis
             domain={['auto', 'auto']}
             tickFormatter={(v: number) => `$${v.toFixed(0)}`}
             tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
             stroke="var(--border)"
-            width={52}
-          />
+            width={62}
+          >
+            <Label
+              value="Bond Price ($)"
+              angle={-90}
+              position="insideLeft"
+              offset={0}
+              style={{
+                textAnchor: 'middle',
+                fontSize: 11,
+                fill: 'var(--muted-foreground)',
+              }}
+            />
+          </YAxis>
           <Tooltip
             contentStyle={{
               backgroundColor: 'var(--card)',
@@ -69,14 +89,14 @@ export function DurationCurveChart({
               String(name),
             ]}
           />
-          <Legend wrapperStyle={{ fontSize: '12px' }} />
+          <Legend verticalAlign="top" height={28} wrapperStyle={{ fontSize: '12px' }} />
           <ReferenceLine
             x={activeShockBps}
             stroke="var(--chart-4)"
             strokeWidth={2}
             label={{
               value: `${activeShockBps > 0 ? '+' : ''}${activeShockBps}bp`,
-              position: 'top',
+              position: 'insideTopRight',
               fill: 'var(--warning)',
               fontSize: 11,
             }}
